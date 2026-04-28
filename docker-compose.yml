@@ -1,0 +1,26 @@
+# Local dev: agent in CLI mode (no Slack required), with audit log persisted.
+# Run:  docker compose up
+# Stop: docker compose down
+
+services:
+  agent:
+    build: .
+    image: slack-jenkins-agent:latest
+    env_file: .env
+    volumes:
+      - ./config:/app/config:ro
+      - ./audit.log:/app/audit.log
+    # CLI mode for local dev. For Slack mode, remove the command override
+    # and ensure SLACK_BOT_TOKEN + SLACK_APP_TOKEN are in .env.
+    command: ["python", "-m", "slack_jenkins_agent", "--cli"]
+    stdin_open: true
+    tty: true
+
+  # Optional: a fake Jenkins for end-to-end testing without a real Jenkins.
+  # Uncomment if you want to test the RealJenkinsClient path locally.
+  # jenkins-mock:
+  #   image: mendhak/http-https-echo:latest
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     HTTP_PORT: "8080"

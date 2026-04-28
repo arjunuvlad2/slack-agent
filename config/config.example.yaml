@@ -1,0 +1,43 @@
+# Slack -> Jenkins Agent  ·  routing config
+#
+# Copy this to config/config.yaml and edit. config/config.yaml is gitignored.
+# Loaded once at startup. Restart the agent after changes.
+
+# Tag pattern -> Jenkins job mapping.
+# First match wins. Order matters when patterns overlap.
+routes:
+  - name: hotfix
+    pattern: "hotfix-[a-z0-9-]+"
+    jenkins_job: "hotfix-deploy"
+    description: "Emergency fixes — fast-track to staging."
+
+  - name: release
+    pattern: "v\\d+\\.\\d+\\.\\d+"
+    jenkins_job: "release-pipeline"
+    description: "Semver releases. Goes through full QA + canary."
+
+  - name: nightly
+    pattern: "release-\\d{4}-\\d{2}-\\d{2}"
+    jenkins_job: "nightly-build"
+    description: "Date-stamped nightly builds."
+
+  - name: dev
+    pattern: "build-[a-f0-9]{7,40}"
+    jenkins_job: "dev-build"
+    description: "Per-commit dev builds."
+
+# Channels allowed to trigger builds. Empty list = any channel (NOT recommended).
+# Find channel IDs at: api.slack.com/methods/conversations.list
+allowed_channels:
+  - C0123456789  # #releases
+  - C0987654321  # #ai-driven-qa  (training channel)
+
+# Per-user trigger limit per rolling hour. Prevents abuse + cost runaway.
+rate_limit_per_user_per_hour: 10
+
+# If true, agent posts a confirm message; user must react with :white_check_mark:
+# before the build is triggered. Use for high-stakes pipelines.
+require_explicit_confirmation: false
+
+# Audit log location. Production: ship this to your log pipeline.
+audit_log_path: "audit.log"

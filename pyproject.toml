@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slack-jenkins-agent"
+version = "0.1.0"
+description = "AI agent that listens for build tags in Slack and triggers Jenkins jobs."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Arjun" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+
+[project.scripts]
+slack-jenkins-agent = "slack_jenkins_agent.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "S", "RUF"]
+ignore = ["E501"]  # let line-length be soft
+per-file-ignores = { "tests/*" = ["S101"] }  # assert is fine in tests
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+warn_return_any = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "integration: tests that hit external services (skipped by default)",
+]
